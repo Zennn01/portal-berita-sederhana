@@ -1,0 +1,1 @@
+{"scripts":{"tailwind:build":"npx @tailwindcss/cli -i ./web/static/css/input.css -o ./web/static/css/output.css","tailwind:watch":"npx @tailwindcss/cli -i ./web/static/css/input.css -o ./web/static/css/output.css --watch"},"dependencies":{"@tailwindcss/cli":"latest","tailwindcss":"latest"}}

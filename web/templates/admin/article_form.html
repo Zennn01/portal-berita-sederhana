@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head>
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/css/output.css?v=5">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+{{template "admin_nav.html" .}}
+{{$article := .Article}}
+<main class="wrap card form">
+  <h1>{{.Title}}</h1>
+  {{with .Error}}<p style="color:#b91c1c;font-weight:800">{{.}}</p>{{end}}
+
+  <form method="post" action="{{.Action}}" enctype="multipart/form-data" x-data="{preview:null}">
+    <label>Judul</label>
+    <input name="title" required placeholder="Judul berita" value="{{with $article}}{{.Title}}{{end}}">
+
+    <label>Kategori</label>
+    <select name="category_id">
+      {{range .Categories}}
+      {{$cat := .}}
+      <option value="{{$cat.ID}}" {{with $article}}{{if eq .CategoryID $cat.ID}}selected{{end}}{{end}}>{{$cat.Name}}</option>
+      {{end}}
+    </select>
+
+    <label>Ringkasan</label>
+    <textarea name="excerpt" placeholder="Ringkasan pendek untuk card berita">{{with $article}}{{.Excerpt}}{{end}}</textarea>
+
+    <label>Isi Berita</label>
+    <textarea name="content" rows="12" placeholder="Tulis konten berita di sini">{{with $article}}{{.Content}}{{end}}</textarea>
+
+    <label>Thumbnail / Foto Berita</label>
+    {{with $article}}{{if .Thumbnail}}<img src="{{.Thumbnail}}" style="width:100%;max-height:280px;object-fit:cover;border-radius:22px;margin:8px 0 16px;border:1px solid #D7E2DF">{{end}}{{end}}
+    <input name="thumbnail" type="file" accept="image/*" @change="const f=$event.target.files[0]; preview=f?URL.createObjectURL(f):null">
+    <template x-if="preview"><img :src="preview" style="width:100%;max-height:320px;object-fit:cover;border-radius:22px;margin:8px 0 16px;border:1px solid #D7E2DF"></template>
+
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 18px">
+      <label class="card" style="padding:14px"><input type="checkbox" name="is_headline" value="1" {{with $article}}{{if .IsHeadline}}checked{{end}}{{end}}> Jadikan headline utama<br><small class="muted">Kalau dicentang, foto jadi background hero homepage.</small></label>
+      <label class="card" style="padding:14px"><input type="checkbox" name="is_editor_pick" value="1" {{with $article}}{{if .IsEditorPick}}checked{{end}}{{end}}> Editor pick</label>
+    </div>
+
+    <label>Status</label>
+    <select name="status">
+      <option value="draft" {{with $article}}{{if eq .Status "draft"}}selected{{end}}{{end}}>Draft</option>
+      <option value="review" {{with $article}}{{if eq .Status "review"}}selected{{end}}{{end}}>Review</option>
+      <option value="published" {{with $article}}{{if eq .Status "published"}}selected{{end}}{{end}}>Published</option>
+      <option value="archived" {{with $article}}{{if eq .Status "archived"}}selected{{end}}{{end}}>Archived</option>
+    </select>
+
+    <button class="btn" type="submit">Simpan Artikel</button>
+    <a class="pill" href="/admin/articles">Batal</a>
+  </form>
+</main>
+</body>
+</html>
